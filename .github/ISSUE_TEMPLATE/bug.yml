@@ -1,0 +1,27 @@
+name: Bug report
+description: Report reproducible incorrect behavior without sensitive production data.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include credentials, production records, private PDFs, or unredacted logs."
+  - type: textarea
+    id: summary
+    attributes: { label: Summary, description: What happened and what was expected? }
+    validations: { required: true }
+  - type: textarea
+    id: reproduce
+    attributes: { label: Reproduction, description: Use demo/test data and include role, state, and safe steps. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version or commit }
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes: { label: Redacted evidence, description: Correlation ID, timestamps, test output, or screenshots with sensitive content removed. }
+  - type: dropdown
+    id: severity
+    attributes: { label: Impact, options: [Low, Moderate, High, Production stopped] }
+    validations: { required: true }

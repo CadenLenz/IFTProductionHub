@@ -1,0 +1,19 @@
+name: Security concern
+description: Request private escalation; do not disclose exploitable details here.
+title: "[Security]: "
+labels: [security]
+body:
+  - type: markdown
+    attributes:
+      value: "If exploitation, credentials, personal data, or production evidence is involved, stop and contact [SECURITY ESCALATION OWNER] through the private company incident channel. Do not post it here."
+  - type: dropdown
+    id: status
+    attributes: { label: Current status, options: [Potential weakness only, Suspected active incident, Confirmed active incident] }
+    validations: { required: true }
+  - type: textarea
+    id: summary
+    attributes: { label: Non-sensitive summary, description: Describe the affected control without secrets or exploit instructions. }
+    validations: { required: true }
+  - type: textarea
+    id: containment
+    attributes: { label: Containment already taken, description: Do not perform destructive actions solely to complete this field. }

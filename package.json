@@ -1,0 +1,81 @@
+{
+  "name": "manufacturing-work-instructions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack manufacturing work instruction publishing and viewing system.",
+  "engines": {
+    "node": ">=24.0.0 <25",
+    "npm": ">=11.0.0"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace apps/api\" \"npm run dev --workspace apps/web\"",
+    "build": "node scripts/preflight-dependencies.cjs && npm run build --workspace apps/api && npm run build --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/api && npm run typecheck --workspace apps/web",
+    "env:init": "npm run env:init --workspace apps/api",
+    "lint": "npm run typecheck --workspace apps/api && npm run typecheck --workspace apps/web",
+    "migrate": "node scripts/preflight-dependencies.cjs && npm run migrate --workspace apps/api",
+    "db:migrate": "npm run migrate",
+    "backup:production": "node scripts/preflight-dependencies.cjs && npm run backup:production --workspace apps/api",
+    "db:backup": "npm run backup:production",
+    "db:restore": "node scripts/preflight-dependencies.cjs && npm run restore:production --workspace apps/api --",
+    "seed": "npm run seed --workspace apps/api",
+    "setup": "npm run seed",
+    "test": "npm run test --workspace apps/api && npm run test:env-loader --workspace apps/api && npm run test:env-startup --workspace apps/api && npm run test:production-static --workspace apps/api && npm run test:launchd && npm run test:macos-updater && npm run test:release-package && npm run test --workspace apps/web",
+    "validate": "npm run typecheck && npm run build && npm run test",
+    "package:release": "node scripts/package-release.mjs",
+    "test:release-package": "node --test scripts/package-release.test.mjs",
+    "test:launchd": "node --test scripts/launchd.test.mjs",
+    "test:macos-updater": "node --test scripts/update-production-macos.test.mjs scripts/restore-production-macos.test.mjs",
+    "production:install-service": "sudo ./scripts/install-launchd.sh",
+    "production:restart-service": "sudo ./scripts/restart-production.sh",
+    "production:uninstall-service": "sudo ./scripts/uninstall-launchd.sh",
+    "install:clean:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/windows-clean-install.ps1",
+    "verify:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/windows-verify-project.ps1",
+    "start": "npm run start --workspace apps/api",
+    "start:production": "node scripts/preflight-dependencies.cjs && npm run start:production --workspace apps/api",
+    "check:production": "node scripts/preflight-dependencies.cjs && npm run check:production --workspace apps/api",
+    "diagnose:auth-config": "tsx apps/api/scripts/diagnose-auth-config.ts",
+    "cleanup:time": "npm run cleanup:time --workspace apps/api",
+    "cleanup:archived": "npm run cleanup:archived --workspace apps/api",
+    "cleanup:archived:execute": "npm run cleanup:archived:execute --workspace apps/api",
+    "demo:seed": "node scripts/demo-command.mjs seed",
+    "demo:reset": "node scripts/demo-command.mjs reset",
+    "demo:verify": "node scripts/demo-command.mjs verify",
+    "start:demo": "node scripts/start-demo.mjs",
+    "load:smoke": "node scripts/load-test.mjs --profile=smoke",
+    "load:test": "node scripts/load-test.mjs",
+    "load:endurance": "node scripts/load-test.mjs --profile=endurance --quiet=true",
+    "load:overnight": "node scripts/load-test.mjs --profile=soak --duration=28800 --think-ms=2000 --warmup-seconds=120 --quiet=true"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "googleapis-common": "8.0.1",
+    "yauzl": "3.4.0",
+    "yazl": "^3.3.1"
+  },
+  "dependencies": {
+    "@astryxdesign/cli": "0.1.9",
+    "@astryxdesign/core": "0.1.9",
+    "@astryxdesign/theme-neutral": "0.1.9"
+  },
+  "optionalDependencies": {
+    "@esbuild/darwin-arm64": "0.28.1",
+    "@esbuild/darwin-x64": "0.28.1",
+    "@rollup/rollup-darwin-arm64": "4.62.2",
+    "@rollup/rollup-darwin-x64": "4.62.2",
+    "@rollup/rollup-linux-x64-gnu": "4.62.2"
+  },
+  "overrides": {
+    "googleapis-common": "8.0.1"
+  },
+  "allowScripts": {
+    "@astryxdesign/cli@0.1.9": true,
+    "@astryxdesign/core@0.1.9": true,
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.1": true
+  }
+}

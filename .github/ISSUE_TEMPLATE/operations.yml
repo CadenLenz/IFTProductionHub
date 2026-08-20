@@ -1,0 +1,24 @@
+name: Operations request
+description: Plan deployment, backup, restore test, maintenance, or infrastructure work.
+title: "[Operations]: "
+labels: [operations]
+body:
+  - type: dropdown
+    id: category
+    attributes: { label: Category, options: [Deployment, Backup, Restore test, Maintenance, DNS or network, OAuth, Monitoring, Disaster recovery] }
+    validations: { required: true }
+  - type: textarea
+    id: scope
+    attributes: { label: Scope and reason }
+    validations: { required: true }
+  - type: textarea
+    id: preconditions
+    attributes: { label: Preconditions and validation }
+  - type: textarea
+    id: rollback
+    attributes: { label: Rollback and recovery plan }
+    validations: { required: true }
+  - type: textarea
+    id: owners
+    attributes: { label: Change owner, approver, and communication plan }
+    validations: { required: true }
