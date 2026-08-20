@@ -122,6 +122,8 @@ node scripts/verify-docs.mjs
 - [Database and migrations](docs/11-DATABASE-AND-MIGRATIONS.md)
 - [File storage](docs/12-FILE-STORAGE.md)
 - [Backup and restore](docs/13-BACKUP-AND-RESTORE.md)
+- [Google Cloud setup](docs/14-GOOGLE-CLOUD-SETUP.md)
+- [Cloudflare setup](docs/15-CLOUDFLARE-SETUP.md)
 - [Troubleshooting](docs/16-TROUBLESHOOTING.md)
 - [Testing](docs/17-TESTING.md)
 - [Release process](docs/18-RELEASE-PROCESS.md)

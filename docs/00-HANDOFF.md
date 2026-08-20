@@ -13,6 +13,8 @@ Start here:
 - [Document workflows](07-DOCUMENT-WORKFLOWS.md)
 - [Production deployment](04-PRODUCTION-DEPLOYMENT.md)
 - [Backup and restore](13-BACKUP-AND-RESTORE.md)
+- [Google Cloud setup](14-GOOGLE-CLOUD-SETUP.md)
+- [Cloudflare setup](15-CLOUDFLARE-SETUP.md)
 - [Testing](17-TESTING.md)
 - [Release process](18-RELEASE-PROCESS.md)
 - [Troubleshooting](16-TROUBLESHOOTING.md)

@@ -46,6 +46,8 @@ Cloudflare supplies identity; application roles remain in SQLite.
 
 Google OAuth authorizes Drive/Docs access only.
 
+Copy/paste setup values are documented in [Google Cloud setup](14-GOOGLE-CLOUD-SETUP.md).
+
 ## Browser build
 
 | Variable | Requirement | Purpose |
@@ -56,3 +58,5 @@ Google OAuth authorizes Drive/Docs access only.
 ## Local/demo/test only
 
 `APP_ENV`, `ALLOW_DEMO_SEED`, `DATABASE_URL`, `VITE_APP_ENV`, and `MWI_VITE_ENV_DIR` support guarded development and test tooling. Do not set them in production. The typed schema and `.env.example` are the authoritative supported-variable list.
+
+For the Access application, tunnel route, and matching env block, see [Cloudflare setup](15-CLOUDFLARE-SETUP.md).

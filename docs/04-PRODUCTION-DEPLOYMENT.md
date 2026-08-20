@@ -98,3 +98,5 @@ The diagnostic prints launchd status and disabled overrides, the current and res
 Only one Cloudflare Tunnel connector should serve a route unless every replica can reach the same healthy origin. A healthy connector process alone does not prove its origin is reachable.
 
 Production sign-in is Cloudflare Access only. Each person must have an active MWI user record with the same normalized email. No PIN sign-in or user login shell is required.
+
+For first-time external-service configuration, follow [Google Cloud setup](14-GOOGLE-CLOUD-SETUP.md) and [Cloudflare setup](15-CLOUDFLARE-SETUP.md).
