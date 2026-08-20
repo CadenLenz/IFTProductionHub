@@ -1,30 +1,38 @@
 # Authentication and roles
 
-## Production identity flow
+## Production sign-in
 
-Cloudflare Access authenticates the person. The API verifies the Access JWT signature, issuer, audience, lifetime, and verified email. It then resolves either a configured administrator override or an active MWI account by normalized email, establishes a fresh application session, and exposes the resulting role to the UI.
+Cloudflare Access is the only production sign-in method.
 
-```text
-Cloudflare Access -> verified JWT/email -> configured admin override OR active MWI user -> application session -> role-based UI
-```
+1. Cloudflare verifies the identity and sends a signed Access JWT.
+2. The API verifies its signature, issuer, audience, lifetime, and email.
+3. The API finds active MWI user records with that exact normalized email.
+4. One matching account opens automatically. If the email has several active accounts, application sign-out displays only those accounts for selection.
+5. The selected database role controls the UI and API permissions.
 
-Cloudflare groups do not assign MWI roles. Unknown or inactive ordinary MWI accounts are denied. After JWT verification, `OWNER_EMAIL` and the optional comma-separated `MWI_ADMIN_EMAILS` are exact, case-insensitive administrator overrides. A configured administrator is provisioned once if no account exists; an existing same-email account is reactivated and resolved as `administrator` even if its stored role was stale. This authoritative override clears stale account-selection state but never bypasses Cloudflare JWT verification.
+Users cannot select another email, an inactive account, or a client-supplied role. Cloudflare groups do not assign MWI roles. Unknown ordinary users are denied until an authorized manager creates the matching user record. `OWNER_EMAIL` and `MWI_ADMIN_EMAILS` can resolve verified, exact-match emails as administrators, but they never bypass JWT verification.
 
-Signing out of the application keeps the verified Cloudflare identity and offers every active MWI user record with that exact normalized email. A deliberate selection uses that record's role until the next application sign-out; selecting another email, an inactive record, or a client-asserted role is rejected.
+Production does not use technician or QC PIN sign-in. Google OAuth is also not an application sign-in method; an engineer connects it only to authorize Drive/Docs operations.
 
-For local production diagnosis, run `MWI_ENV_FILE="<MWI_INSTALL_ROOT>/.env" npm run diagnose:auth-config -- --email=<candidate>`. The command reports the authoritative env path, non-secret configuration presence, normalized administrator count, and match result without printing tokens, cookies, session secrets, or configured email values.
+## Account switching
 
-Google OAuth is separate. It grants Drive/Docs API access for document workflows and is not the production application login. Production technician PIN login is not part of normal Access-authenticated use; legacy PIN/Google sign-in paths remain available only when Access is disabled for local development and tests.
+Application sign-out clears the selected MWI account but keeps the verified Cloudflare identity. The account selector then lists every active Users-list record with the same normalized email. Selecting a record establishes that record's exact role. Signing out again allows another eligible same-email account to be selected.
 
 ## Roles
 
-- `technician`: performs owned production work and views assigned documents.
-- `core_technician`: technician behavior with core-team visibility.
-- `qc`: claims and completes QC/IPQC review work.
-- `production_manager`: creates, assigns, and monitors production jobs.
-- `engineer`: manages instructions, QC documents, publications, and Engineering tools.
-- `administrator`: highest application administration role.
+- `technician`: views technician pages, acknowledgements, and the Production Dashboard; performs only owned technician work.
+- `core_technician`: technician execution plus core-team visibility.
+- `qc`: views technician, Production, and QC pages; only an exact QC account may claim, time, and decide QC/IPQC work.
+- `production_manager`: views and manages production jobs, assignments, priorities, teams, and messages; does not execute technician or QC work.
+- `engineer`: manages MWIs, QC documents, acknowledgements, publications, production, users, and reports; may view QC information but cannot impersonate a QC reviewer.
+- `administrator`: engineering/administration access, including protected owner behavior.
 
-Route authorization, technician ownership, and QC claim ownership remain enforced after sign-in. Sessions are stored in SQLite, state-changing requests require CSRF protection, and production cookies are secure, HTTP-only, and SameSite=Lax.
+Route authorization, technician ownership, QC claim ownership, and document authorization remain enforced after sign-in. Sessions are stored in SQLite. State-changing requests require CSRF protection, and production cookies are secure, HTTP-only, and SameSite=Lax.
 
-Required Access settings are documented in [configuration](05-CONFIGURATION.md).
+For non-secret configuration diagnosis:
+
+```bash
+MWI_ENV_FILE="<MWI_INSTALL_ROOT>/.env" npm run diagnose:auth-config -- --email=<candidate>
+```
+
+See [Configuration](05-CONFIGURATION.md) for the required Access variables.

@@ -34,7 +34,7 @@ $HOME/Library/Application Support/Manufacturing Work Instructions/data/
   logs/
 ```
 
-The root `.env` from the extracted ZIP is normalized to Unix line endings, stripped of a UTF-8 BOM when present, set to mode `0600`, and moved to the persistent location. A missing or blank `SESSION_SECRET` is generated once as 128 hexadecimal characters and is never printed. A configured secret is preserved.
+The root `.env` from the extracted ZIP is a placeholder-only operator template. It is normalized to Unix line endings, stripped of a UTF-8 BOM when present, set to mode `0600`, and moved to the persistent location. A missing, blank, or shorter-than-32-character `SESSION_SECRET` is replaced with 128 cryptographically random hexadecimal characters and is never printed. A valid existing value is preserved exactly, and duplicate assignments are collapsed to one.
 
 If `MWI_DATA_DIR` is missing, relative, or points into replaceable code during a fresh setup, it becomes `$HOME/Library/Application Support/Manufacturing Work Instructions/data`. A valid absolute external path is preserved. Existing data is never silently moved, reused as a fresh database, or deleted.
 
@@ -96,3 +96,5 @@ sudo bash "$HOME/Applications/Manufacturing Work Instructions/current/scripts/di
 The diagnostic prints launchd status and disabled overrides, the current and resolved release, Node/env/data paths, required artifacts, the listener and health result using persistent-env `PORT`, and recent logs. It does not print secret values.
 
 Only one Cloudflare Tunnel connector should serve a route unless every replica can reach the same healthy origin. A healthy connector process alone does not prove its origin is reachable.
+
+Production sign-in is Cloudflare Access only. Each person must have an active MWI user record with the same normalized email. No PIN sign-in or user login shell is required.

@@ -4,11 +4,11 @@
 
 - `apps/web`: React 19, TypeScript, Vite, and Astryx-based UI.
 - `apps/api`: Node 24, Express, TypeScript routes/services, SQLite repositories, and migrations.
-- Production: one directly launched Node process runs compiled Express, serving `/api` and `apps/web/dist`.
+- Production: the system LaunchDaemon runs one compiled Node/Express process, serving `/api` and `apps/web/dist`.
 
 ## Identity and authorization
 
-Cloudflare Access is the production authentication boundary. The backend verifies the signed Access JWT, extracts the verified email, and resolves the active MWI database account and role. Route middleware and object ownership enforce authorization. Google OAuth is used only for Drive/Docs API access.
+Cloudflare Access is the production authentication boundary. The backend verifies the signed Access JWT, extracts the verified email, and resolves an active same-email MWI database account and role. Account switching can select only another active record for that verified email. Route middleware and object ownership enforce authorization. Production has no PIN sign-in. Google OAuth is used only for Drive/Docs API access.
 
 ## Documents
 

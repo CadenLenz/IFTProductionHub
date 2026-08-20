@@ -22,6 +22,8 @@ The assembly number and document name are parsed from the filename, and the asse
 
 ## Acknowledgements and storage
 
-Acknowledgements retain the assigned user, exact published document version, confirmation, and timestamp. Historical signed artifacts remain readable for older records.
+Engineering uploads an acknowledgement PDF and can assign it to all technicians, selected technicians, one or more teams, or a combination of team members and individually selected users. Team selection fills the recipient list; individual selections can then be added or removed before upload. Each assignment retains the exact document version, user, status, and timestamp.
+
+A technician opens an assigned acknowledgement from the Technician Dashboard and confirms it only after reading the document. The authenticated Cloudflare-backed MWI account identifies who acknowledged it; confirmation does not ask for or verify a login PIN. Historical signed artifacts from the earlier signing workflow remain readable through authorized routes.
 
 All PDFs are delivered through authenticated API routes. Upload/export validation, size limits, path containment, checksums, and private storage apply to every workflow. Back up SQLite and artifacts together.

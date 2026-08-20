@@ -13,10 +13,10 @@ All persistent artifacts live beneath `MWI_DATA_DIR`; exact generated filenames 
 | Legacy signature assets/geometry | controlled artifact/database records | Authorized history only | Included with matching graph |
 | Deletion quarantine | `pending-deletes/<operation-id>` | Recovery code only; path containment/checksums | Included as live recovery state; never clean manually |
 | Backups/manifests | `backups/backup-<timestamp>` | Operators only; SHA-256 manifest, restrictive modes | Excluded from recursive artifact copy; copy off-host |
-| Logs | `MWI_LOG_DIR` and foreground Terminal output | Host administrators | Not application backup content; retain per security policy |
+| Logs | `MWI_LOG_DIR` (default `MWI_DATA_DIR/logs`) | Host administrators and launchd diagnostics | Not application backup content; retain per security policy |
 
 PDF upload handling validates a PDF signature and request-specific limits; QC uploads are capped at 50 MiB. Generated artifacts use randomized/timestamped names and atomic writes where provided. Download code resolves real paths beneath an allowed root and streams with private/no-store responses. `/published` deliberately returns 404.
 
 SQLite rows and artifacts form one consistency boundary. Never rename artifacts by hand, serve the data directory directly, restore only one side, or use filesystem timestamps as business history.
 
-Release ZIPs contain only approved Git-tracked production source/configuration/documentation and required read-only assets such as branding and the signature font/license. They never contain `.env`, databases, PDFs, uploads, documents, backups, logs, runtime caches, generated signatures, or test/demo/load artifacts.
+Release ZIPs contain approved Git-tracked application files, required read-only assets, and one generated placeholder-only `.env` for operator configuration. They never contain `.env.example`, the developer's local `.env`, real secrets, databases, PDFs, uploads, documents, backups, logs, runtime caches, generated signatures, or test/demo/load artifacts.

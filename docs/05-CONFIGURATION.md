@@ -12,14 +12,14 @@ Copy `.env.example` to `.env`. Runtime environment values take precedence; repos
 | `PUBLIC_BASE_URL` | Required | Public HTTPS origin, without trailing slash. |
 | `MWI_DATA_DIR` | Setup-normalized | Persistent SQLite, PDF, acknowledgement, deletion-journal, and backup root outside release code. On first setup, a missing, blank, relative, or install-local value is replaced with `$HOME/Library/Application Support/Manufacturing Work Instructions/data` when no production data requires manual migration. |
 | `MWI_LOG_DIR` | Optional | Persistent operational log directory used by supporting scripts; defaults beneath `MWI_DATA_DIR`. |
-| `SESSION_SECRET` | Required, secret | Leave blank for first-time macOS setup to generate 64 random bytes as hexadecimal. Existing nonblank values are preserved; rotation invalidates sessions. |
+| `SESSION_SECRET` | Required, secret | Leave blank for macOS setup to generate 64 random bytes as 128 hexadecimal characters. Missing, blank, or shorter-than-32-character values are replaced; valid values are preserved exactly. Rotation invalidates sessions. |
 | `OWNER_EMAIL` | Required | Protected owner account email, normalized by the application. It is also an implicit Cloudflare administrator override after JWT verification. |
 | `TECHNICIAN_INACTIVITY_MINUTES` | Optional | Positive integer; defaults to `15`. |
 | `TIME_DATA_RETENTION_DAYS` | Optional | Positive integer; defaults to `90`. |
 
 `NODE_ENV` is set explicitly by production commands rather than `.env`.
 
-Production has one persistent environment file at `<MWI_INSTALL_ROOT>/.env`, mode `600`. Release directories link to it and release artifacts never include it. First-time setup accepts `.env`, `env`, `.env.txt`, or `env.txt` in the extracted root, rejects ambiguous alternates, normalizes CRLF/BOMs atomically, and parses values as dotenv data without shell execution. It atomically generates a private `SESSION_SECRET` only when the assignment is missing or blank. Setup reruns and updates never rotate an existing value.
+Production has one persistent environment file at `<MWI_INSTALL_ROOT>/.env`, mode `600`. The release ZIP contains a placeholder-only `.env`; it never contains the developer's local file or real secrets. First-time setup accepts `.env`, `env`, `.env.txt`, or `env.txt` in the extracted root, rejects ambiguous alternates, normalizes CRLF/BOMs atomically, and parses values as dotenv data without shell execution. Setup moves the selected file to the persistent path, leaves release code replaceable, collapses duplicate `SESSION_SECRET` assignments, repairs invalid short values, and never rotates a valid value during reruns or updates.
 
 When `MWI_ENV_FILE` is supplied, that exact file is authoritative and the API does not load a release-local or repository `.env`. `npm run diagnose:auth-config -- --email=<candidate>` safely reports the selected file and Cloudflare/admin configuration presence without exposing secret values.
 

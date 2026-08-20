@@ -1,10 +1,15 @@
-# API Reference
+# API reference
 
-Base URL: `http://127.0.0.1:3000/api`
+The browser uses the same-origin `/api` base path. Production requests first pass Cloudflare Access verification and then application session, role, ownership, and CSRF checks. PDF routes return private, non-cacheable content.
 
-Engineering write/report endpoints require an authenticated engineer or administrator session.
+## Application session
 
-## Auth
+- `GET /auth/session` — current session, CSRF token, verified identity state, and eligible same-email accounts.
+- `GET /auth/me` — current MWI account.
+- `POST /auth/logout` — clears the selected MWI account while preserving verified Cloudflare identity for account selection.
+- `POST /auth/select-account` — selects an active account belonging to the verified email.
+
+Production does not use PIN sign-in. Google endpoints below authorize Drive/Docs access only:
 
 - `GET /auth/google/status`
 - `GET /auth/google/url`
@@ -12,92 +17,93 @@ Engineering write/report endpoints require an authenticated engineer or administ
 - `GET /auth/google/callback`
 - `POST /auth/google/disconnect`
 
-Google connection status and disconnect are scoped to the signed-in engineer or administrator session. Unauthenticated requests never expose another user's connected Google account.
-
-## Instructions
-
-`POST /instructions`
-
-Creates a work instruction. Required body:
-
-```json
-{
-  "assemblyNumber": "001-ABC",
-  "name": "Pump Assembly",
-  "googleDocUrl": "https://docs.google.com/document/d/GOOGLE_DOC_ID/edit"
-}
-```
+## Work instructions
 
 - `GET /instructions`
+- `POST /instructions`
+- `POST /instructions/upload-pdf`
 - `GET /instructions/:id`
 - `PATCH /instructions/:id`
+- `PATCH /instructions/:id/ipqc`
+- `PATCH /instructions/:id/revision`
 - `DELETE /instructions/:id`
-- `POST /instructions/upload-pdf?assemblyNumber=:assembly&name=:name&revision=:version&originalFilename=:file.pdf`
 - `POST /instructions/:id/source`
 - `POST /instructions/:id/publish`
 - `GET /instructions/:id/versions`
+- `GET /instructions/:id/versions/:versionId/pdf`
+- `GET /instructions/:id/current-publication`
 - `POST /instructions/publish-all`
-- `GET /instructions/:id/time-report`
 
-`DELETE /instructions/:id` archives an instruction. It does not delete historical publication artifacts or free the assembly number for reuse.
+Archiving does not delete historical publications or release the assembly number. Authorized permanent deletion uses the deletion journal and removes the complete controlled graph.
 
-## Technician
+Technician/search routes:
 
-`GET /technician/resolve?assemblyNumber=001-ABC`
+- `GET /technician/resolve?assemblyNumber=:assembly`
+- `GET /technician/instructions/search?search=:query`
+- `GET /technician/instructions/:assemblyNumber`
+- `GET /technician/instructions/:assemblyNumber/current-version`
 
-Resolves an assembly number to the latest published PDF metadata. Technician responses do not expose Google Document IDs or URLs.
+Search matches assembly number, assembly name, and work-order number, then deduplicates by underlying instruction identity rather than returning production-job history rows.
 
-`GET /technician/instructions/:assemblyNumber`
+## Production jobs
 
-Stable direct route resolver for bookmarked or linked assembly navigation.
+- `GET /production/jobs`
+- `GET /production/jobs/:id/context`
+- `GET /production/jobs/:id/pdf`
+- `POST /production/jobs`
+- `PATCH /production/jobs/:id/assign`
+- `POST /production/jobs/:id/start`
+- `POST /production/jobs/:id/pause`
+- `POST /production/jobs/:id/resume`
+- `POST /production/jobs/:id/submit-qc`
+- `DELETE /production/jobs/:id`
+- `GET /production/messages`
+- `POST /production/messages`
 
-`GET /technician/instructions/:assemblyNumber/current-version`
+Technician execution is owner-bound. Start/resume/pause/submission operations validate state transactionally.
 
-Returns the current immutable MWI document version metadata. MWI versions do not use acknowledgement signing.
+## QC and IPQC
 
-`POST /technician/timing`
+- `GET /qc/jobs`
+- `POST /qc/jobs/:id/claim`
+- `POST /qc/jobs/review-next`
+- `POST /qc/jobs/:id/pause`
+- `POST /qc/jobs/:id/resume`
+- `POST /qc/jobs/:id/stop`
+- `POST /qc/jobs/:id/review`
+- `GET /qc/documents`
+- `POST /qc/documents`
+- `POST /qc/documents/upload-pdf`
+- `POST /qc/documents/bulk-preview`
+- `POST /qc/documents/bulk-upload-pdf`
+- `POST /qc/documents/:id/publish`
+- `POST /qc/documents/:id/upload-pdf`
+- `GET /qc/documents/:id/versions`
+- `GET /qc/documents/:id/pdf`
+- `GET /qc/documents/:id/versions/:versionId/pdf`
 
-Records idempotent page-level active viewing time for the exact publication viewed.
+One QC document belongs to each assembly. `requiresIpqc` controls whether that same versioned document is used for IPQC before final QC; no separate IPQC document record exists. QC claim and Review Next Job are atomic.
 
-- `GET /technician/jobs/active`
-- `GET /technician/jobs/resumable?instructionId=:id&assemblyNumber=:assembly`
-- `POST /technician/jobs/start`
-- `POST /technician/jobs/:id/resume`
-- `POST /technician/jobs/:id/timing`
-- `POST /technician/jobs/:id/heartbeat`
-- `POST /technician/jobs/:id/pause`
-- `POST /technician/jobs/:id/complete`
+## Acknowledgements
 
-Jobs move through `active`, `paused`, `completed`, and `superseded`. Opening an instruction never starts or completes a job. Start, pause, resume, and complete are explicit technician actions. A technician may have at most two active jobs; attempts to start or resume a third return `409` with `code: "TWO_ACTIVE_JOB_LIMIT"`. Completion reports use server-side accumulated active seconds, and page timing is divided across the technician's currently active jobs.
+Engineering routes include:
 
-## Publications
-
-`GET /publications/:publicationId/pdf`
-
-Returns `application/pdf` bytes for the requested immutable publication snapshot.
-
-## Acknowledgement Documents
-
-Acknowledgement documents are separate from Manufacturing Work Instructions. They do not have assembly numbers, do not create jobs, and do not appear in MWI timing reports.
-
-- `GET /acknowledgement-documents/types`
-- `POST /acknowledgement-documents/types`
+- `GET /acknowledgement-documents/technicians`
 - `GET /acknowledgement-documents`
-- `POST /acknowledgement-documents`
 - `POST /acknowledgement-documents/upload-pdf`
-- `POST /acknowledgement-documents/:id/publish`
-- `GET /acknowledgement-documents/:id/versions`
-- `GET /acknowledgement-documents/:id/versions/:versionId/pdf`
-- `GET /acknowledgement-documents/:id/versions/:versionId/signatures`
-- `GET /acknowledgement-documents/:id/versions/:versionId/signatures.zip`
-- `GET /acknowledgement-documents/:id/versions/:versionId/signatures/:signatureId/pdf`
+- `GET /acknowledgement-documents/:id`
+- `GET /acknowledgement-documents/:id/pdf`
+- `DELETE /acknowledgement-documents/:id`
 
-Technician acknowledgement endpoints:
+Technician routes include:
 
-- `GET /acknowledgement-documents/technician/unsigned`
-- `GET /acknowledgement-documents/technician/signed`
-- `POST /acknowledgement-documents/:id/versions/:versionId/sign`
+- `GET /acknowledgement-documents/technician`
+- `GET /acknowledgement-documents/technician/assignments/:assignmentId/pdf`
+- `POST /acknowledgement-documents/technician/assignments/:assignmentId/viewed`
+- `POST /acknowledgement-documents/technician/assignments/:assignmentId/acknowledged`
+- `POST /acknowledgement-documents/technician/assignments/:assignmentId/sign`
+- `GET /acknowledgement-documents/technician/assignments/:assignmentId/signed-pdf`
 
-Signing uses the authenticated technician session, typed full name, and verified 4-digit PIN. The PIN and PIN hash are never stored in signature records or generated artifacts.
+The current Technician Dashboard uses the `acknowledged` endpoint after the assigned user reads the document. The `sign` and `signed-pdf` routes preserve the controlled typed-name PDF workflow and its historical artifacts. The authenticated assigned technician is authoritative; no PIN is submitted or verified. A repeated sign attempt returns a conflict and does not create a second artifact.
 
-Google Sheets and Job Status endpoints are not part of this application. `/api/job-status` should return 404.
+Google Sheets and `/api/job-status` are not part of this application.

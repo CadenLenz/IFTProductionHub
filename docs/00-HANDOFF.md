@@ -17,4 +17,4 @@ Start here:
 - [Release process](18-RELEASE-PROCESS.md)
 - [Troubleshooting](16-TROUBLESHOOTING.md)
 
-Production uses Node 24, SQLite, private server-side PDF storage, and Cloudflare Access. The operator starts the compiled application directly with Node. Persistent data belongs beneath `MWI_DATA_DIR`, outside replaceable release code. Always back up the database and artifacts as one set.
+Production uses Node 24, SQLite, private server-side PDF storage, and Cloudflare Access. The system LaunchDaemon starts the compiled application with an absolute Node path; operators do not start Node manually. Persistent data belongs beneath `MWI_DATA_DIR`, outside replaceable release code. Always back up the database and artifacts as one set.

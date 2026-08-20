@@ -15,6 +15,8 @@ npm run dev
 
 `env:init` creates missing local environment files from examples without overwriting existing files. Review `.env.example`; use only fake/local values. Vite normally listens on `0.0.0.0:5173`; the API defaults to `127.0.0.1:3000`, although local `.env` may select port 4000. Resolve conflicts by stopping the owning process or selecting an unused API `PORT`; do not alter production settings.
 
+Cloudflare Access is the supported production sign-in. Local authentication shortcuts exist only for automated tests and isolated development; do not deploy or document them as an operator sign-in method.
+
 ## Validation commands
 
 ```powershell
